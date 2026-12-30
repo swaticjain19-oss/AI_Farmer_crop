@@ -1,0 +1,1584 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KisanMitra — AI Farmer Crop Advisor</title>
+  <meta name="description" content="Multilingual AI Farmer Crop Advisor with soil health analysis, crop disease detection, live weather advisories, mandi prices, and RAG handbooks." />
+  <style>
+    :root {
+      --bg: #f4f7f2;
+      --surface: #ffffff;
+      --surface-glass: rgba(255, 255, 255, 0.90);
+      --border: #dce5d8;
+      --border-strong: #c2d2bc;
+      --ink: #17231b;
+      --muted: #526356;
+      --green-900: #0d3320;
+      --green-800: #144d30;
+      --green-700: #166534;
+      --green-600: #15803d;
+      --green-500: #22c55e;
+      --green-100: #dcfce7;
+      --green-50: #f0fdf4;
+      --amber-100: #fef3c7;
+      --amber-800: #92400e;
+      --red-100: #fee2e2;
+      --red-800: #991b1b;
+      --shadow-sm: 0 1px 3px rgba(13, 51, 32, 0.08);
+      --shadow-lg: 0 18px 45px rgba(13, 51, 32, 0.14);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height: 1.5; }
+    a { color: var(--green-700); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+
+    /* Navbar */
+    .navbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1200px; margin: 0 auto; padding: 0 18px;
+      display: flex; align-items: center; justify-content: space-between;
+      min-height: 64px; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; color: var(--green-900); background: none; border: none; cursor: pointer; padding: 6px 0; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--green-800), var(--green-600));
+      color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 1.2rem;
+    }
+    .nav-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .nav-btn {
+      background: transparent; border: none; cursor: pointer;
+      padding: 8px 12px; border-radius: 9px; font-weight: 600; font-size: 0.92rem; color: var(--muted);
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-btn:hover, .nav-btn.active { background: var(--green-50); color: var(--green-800); }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+
+    .subnav {
+      background: #f8fbf6; border-bottom: 1px solid var(--border);
+    }
+    .subnav-inner {
+      max-width: 1200px; margin: 0 auto; padding: 6px 18px;
+      display: flex; gap: 6px; overflow-x: auto; align-items: center;
+    }
+    .subnav-btn {
+      white-space: nowrap; background: transparent; border: 1px solid transparent;
+      padding: 5px 11px; border-radius: 999px; font-size: 0.84rem; font-weight: 600; color: var(--muted); cursor: pointer;
+    }
+    .subnav-btn:hover { color: var(--green-800); background: #fff; border-color: var(--border); }
+    .subnav-btn.active { background: var(--green-700); color: #fff; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      border-radius: 10px; border: 1px solid var(--border-strong);
+      padding: 9px 15px; font-weight: 600; font-size: 0.92rem; cursor: pointer;
+      background: var(--surface); color: var(--ink); transition: transform 0.08s, background 0.15s, border-color 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: var(--green-50); border-color: var(--green-600); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--green-700); border-color: var(--green-700); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--green-800); border-color: var(--green-800); }
+    .btn-danger { background: #fff5f5; border-color: #fecaca; color: var(--red-800); }
+    .btn-danger:hover:not(:disabled) { background: var(--red-100); }
+    .btn-sm { padding: 6px 11px; font-size: 0.84rem; border-radius: 8px; }
+    .btn-icon { width: 42px; height: 42px; padding: 0; border-radius: 12px; }
+
+    /* Hero + Centered Chatbot */
+    .hero-wrap {
+      position: relative; overflow: hidden;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(34, 197, 94, 0.22), transparent 40%),
+        radial-gradient(circle at 88% 12%, rgba(21, 128, 61, 0.26), transparent 42%),
+        linear-gradient(160deg, #0d3320 0%, #14532d 48%, #1e6b3a 100%);
+      padding: 36px 16px 48px;
+    }
+    .hero-wrap::after {
+      content: ""; position: absolute; inset: auto 0 0 0; height: 70px;
+      background: linear-gradient(to top, var(--bg), transparent); pointer-events: none;
+    }
+    .chat-shell {
+      position: relative; z-index: 2;
+      max-width: 850px; margin: 0 auto;
+      background: var(--surface-glass);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 22px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: fadeUp 0.35s ease;
+    }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .chat-header {
+      padding: 20px 22px 16px;
+      background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+      border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap;
+    }
+    .chat-header h1 { margin: 0; font-size: 1.5rem; color: var(--green-900); letter-spacing: -0.02em; }
+    .chat-header p { margin: 4px 0 0; color: var(--muted); font-size: 0.94rem; }
+    .chat-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .lang-select {
+      padding: 7px 10px; border-radius: 9px; border: 1px solid var(--border-strong);
+      background: #fff; font-size: 0.88rem; font-weight: 600; color: var(--green-900);
+    }
+
+    .chat-messages {
+      height: 360px; overflow-y: auto; padding: 20px 22px;
+      display: flex; flex-direction: column; gap: 14px;
+      background: linear-gradient(180deg, rgba(248, 251, 246, 0.7), rgba(255, 255, 255, 0.92));
+    }
+    .msg-row { display: flex; }
+    .msg-row.user { justify-content: flex-end; }
+    .msg-bubble {
+      max-width: 82%; padding: 12px 16px; border-radius: 16px;
+      font-size: 0.95rem; white-space: pre-wrap; word-break: break-word;
+      box-shadow: var(--shadow-sm);
+    }
+    .msg-row.assistant .msg-bubble { background: #ffffff; border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .msg-row.user .msg-bubble { background: var(--green-700); color: #fff; border-bottom-right-radius: 4px; }
+    .msg-meta { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 0.78rem; color: var(--muted); }
+    .msg-img-preview { max-width: 200px; max-height: 150px; border-radius: 10px; margin-bottom: 8px; display: block; border: 1px solid rgba(255,255,255,0.4); }
+    .tag {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      background: var(--green-100); color: var(--green-800); font-size: 0.76rem; font-weight: 600;
+    }
+    .tag.warn { background: var(--amber-100); color: var(--amber-800); }
+    .tag.err { background: var(--red-100); color: var(--red-800); }
+
+    .typing-dots { display: inline-flex; gap: 4px; padding: 4px 2px; }
+    .typing-dots span {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--green-600);
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes bounce { 0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; } 40% { transform: scale(1.1); opacity: 1; } }
+
+    .chat-composer { padding: 14px 18px 18px; border-top: 1px solid var(--border); background: #fff; }
+    .attachment-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; padding: 8px 10px; border-radius: 10px; background: var(--green-50); border: 1px solid var(--border); }
+    .attachment-bar img { width: 42px; height: 42px; object-fit: cover; border-radius: 8px; }
+    .composer-row { display: flex; gap: 8px; align-items: flex-end; }
+    .chat-input {
+      flex: 1; min-height: 48px; max-height: 140px; resize: vertical;
+      padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--border-strong);
+      background: #fbfdfb; outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .chat-input:focus { border-color: var(--green-600); box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18); background: #fff; }
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .chip {
+      border: 1px solid var(--border-strong); background: var(--green-50); color: var(--green-900);
+      padding: 7px 12px; border-radius: 999px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .chip:hover { background: var(--green-100); border-color: var(--green-600); }
+    .mic-active { background: var(--red-100) !important; border-color: #f87171 !important; color: var(--red-800) !important; }
+
+    /* Main Container & Cards */
+    .container { max-width: 1180px; margin: 0 auto; padding: 28px 18px 48px; }
+    .section-head { margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+    .section-head h2 { margin: 0; font-size: 1.45rem; color: var(--green-900); }
+    .section-head p { margin: 4px 0 0; color: var(--muted); font-size: 0.94rem; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px 20px; box-shadow: var(--shadow-sm);
+    }
+    .card h3 { margin: 0 0 8px; font-size: 1.06rem; color: var(--green-900); }
+    .card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .feature-card { cursor: pointer; transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s; }
+    .feature-card:hover { transform: translateY(-2px); border-color: var(--green-600); box-shadow: 0 8px 24px rgba(13, 51, 32, 0.09); }
+    .feature-icon { font-size: 1.6rem; margin-bottom: 8px; display: inline-block; }
+
+    /* Forms & Tables */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.85rem; font-weight: 600; color: var(--green-900); }
+    .field input, .field select, .field textarea {
+      padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border-strong); background: #fff;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--green-600); }
+    .notice {
+      padding: 11px 14px; border-radius: 10px; font-size: 0.9rem; margin-bottom: 14px;
+      border: 1px solid var(--border); background: var(--green-50); color: var(--green-900);
+    }
+    .notice.error { background: var(--red-100); border-color: #fecaca; color: var(--red-800); }
+    .notice.warn { background: var(--amber-100); border-color: #fde68a; color: var(--amber-800); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: #f3f7f1; color: var(--green-900); font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+
+    .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .stat-box { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+    .stat-num { font-size: 1.6rem; font-weight: 800; color: var(--green-800); }
+    .stat-lbl { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60; background: rgba(13, 51, 32, 0.45);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      width: 100%; max-width: 440px; max-height: 92vh; overflow-y: auto;
+      background: #fff; border-radius: 18px; padding: 22px; box-shadow: var(--shadow-lg);
+    }
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .tab-btn { border: 1px solid var(--border); background: #fff; padding: 6px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: var(--green-700); border-color: var(--green-700); color: #fff; }
+
+    /* Footer */
+    footer {
+      background: var(--green-900); color: rgba(255, 255, 255, 0.88);
+      padding: 28px 18px; margin-top: 40px;
+    }
+    .footer-inner {
+      max-width: 1180px; margin: 0 auto; display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; font-size: 0.88rem;
+    }
+    footer a { color: #86efac; }
+
+    .hidden { display: none !important; }
+    .mt-12 { margin-top: 12px; }
+    .mt-16 { margin-top: 16px; }
+    .mt-24 { margin-top: 24px; }
+    .flex-gap { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    @media (max-width: 720px) {
+      .hero-wrap { padding: 20px 10px 32px; }
+      .chat-messages { height: 320px; padding: 14px; }
+      .msg-bubble { max-width: 92%; }
+      .nav-links { order: 3; width: 100%; justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <button type="button" class="brand" id="brandBtn">
+        <span class="brand-icon">🌱</span>
+        <span>KisanMitra</span>
+      </button>
+      <nav class="nav-links" id="mainNav"></nav>
+      <div class="nav-actions" id="navActions"></div>
+    </div>
+    <div class="subnav">
+      <div class="subnav-inner" id="subNav"></div>
+    </div>
+  </header>
+
+  <main id="appRoot"></main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <strong style="color:#fff;font-size:1rem;">KisanMitra — AI Farmer Crop Advisor</strong><br />
+        <span>Always confirm chemical treatments and serious crop diseases with your nearest KVK or Agriculture Officer.</span>
+      </div>
+      <div>
+        <strong style="color:#fff;">Official Agricultural Resources</strong><br />
+        <a href="https://pmkisan.gov.in" target="_blank" rel="noopener noreferrer">PM-KISAN</a> ·
+        <a href="https://soilhealth.dac.gov.in" target="_blank" rel="noopener noreferrer">Soil Health Card</a> ·
+        <a href="https://pmfby.gov.in" target="_blank" rel="noopener noreferrer">PMFBY Insurance</a> ·
+        <a href="https://www.enam.gov.in" target="_blank" rel="noopener noreferrer">e-NAM</a> ·
+        <a href="https://kvk.icar.gov.in" target="_blank" rel="noopener noreferrer">ICAR KVK</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="modalRoot"></div>
+
+  <script nonce="{{ csp_nonce }}">
+    (function () {
+      "use strict";
+
+      const WELCOME_TEXT =
+        "Namaste! Welcome to AI Farmer Crop Advisor 🌱\n\n" +
+        "I am your intelligent farming assistant. I can help you with:\n\n" +
+        "🌾 Crop recommendations\n" +
+        "🌱 Soil testing and analysis\n" +
+        "🦠 Crop disease identification\n" +
+        "💧 Irrigation guidance\n" +
+        "🧪 Fertilizer recommendations\n" +
+        "🌦️ Weather information\n" +
+        "💰 Agricultural market prices\n" +
+        "🏛️ Government schemes\n\n" +
+        "Ask me any farming question in your preferred Indian language!";
+
+      const SUGGESTED_QUESTIONS = [
+        "Which crop is suitable for my soil?",
+        "How can I improve soil fertility?",
+        "Identify my crop disease.",
+        "Which fertilizer should I use?",
+        "What is the best season for growing tomatoes?",
+        "How can I increase crop yield?"
+      ];
+
+      const LANGUAGES = [
+        "Auto", "English", "Kannada", "Hindi", "Telugu", "Tamil",
+        "Malayalam", "Marathi", "Bengali", "Gujarati", "Punjabi"
+      ];
+
+      const LANG_CODES = {
+        English: "en-IN", Kannada: "kn-IN", Hindi: "hi-IN", Telugu: "te-IN",
+        Tamil: "ta-IN", Malayalam: "ml-IN", Marathi: "mr-IN", Bengali: "bn-IN",
+        Gujarati: "gu-IN", Punjabi: "pa-IN"
+      };
+
+      const state = {
+        view: "home",
+        user: null,
+        token: localStorage.getItem("kisanmitra_token") || "",
+        adminSetup: { hasEnvPasscode: false, hasAdminAccount: false, needsInitialClaim: false },
+        homeSessionId: null,
+        homeLanguage: "Auto",
+        homeMessages: [{ role: "assistant", content: WELCOME_TEXT, language: "English", relatedDocs: [] }],
+        homePending: false,
+        homeImageFile: null,
+        homeImageUrl: "",
+        activeChatSessionId: null,
+        chatSessions: [],
+        chatMessages: [],
+        speechRec: null,
+        micActive: false,
+      };
+
+      // Safe DOM builder (zero innerHTML usage)
+      function el(tag, attrs, ...children) {
+        const node = document.createElement(tag);
+        if (attrs) {
+          for (const [k, v] of Object.entries(attrs)) {
+            if (v === null || v === undefined || v === false) continue;
+            if (k === "className") node.className = v;
+            else if (k === "text") node.textContent = String(v);
+            else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2).toLowerCase(), v);
+            else if (k === "value") node.value = String(v);
+            else if (k === "checked") node.checked = Boolean(v);
+            else if (k === "disabled") node.disabled = Boolean(v);
+            else if (k === "required") node.required = Boolean(v);
+            else if (k === "selected") node.selected = Boolean(v);
+            else node.setAttribute(k, String(v));
+          }
+        }
+        for (const c of children.flat()) {
+          if (c === null || c === undefined || c === false) continue;
+          node.appendChild(typeof c === "string" || typeof c === "number" ? document.createTextNode(String(c)) : c);
+        }
+        return node;
+      }
+
+      function clearNode(node) {
+        while (node.firstChild) node.removeChild(node.firstChild);
+      }
+
+      function safeHref(url) {
+        if (!url) return "";
+        try {
+          const parsed = new URL(url, window.location.origin);
+          return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.href : "";
+        } catch (_e) {
+          return "";
+        }
+      }
+
+      async function apiFetch(path, options) {
+        const opts = Object.assign({ method: "GET", headers: {} }, options || {});
+        opts.headers = Object.assign({ "X-Requested-With": "XMLHttpRequest" }, opts.headers);
+        if (state.token) opts.headers["Authorization"] = "Bearer " + state.token;
+        if (opts.body && !(opts.body instanceof FormData) && typeof opts.body === "object") {
+          opts.headers["Content-Type"] = "application/json";
+          opts.body = JSON.stringify(opts.body);
+        }
+        const res = await fetch(path, opts);
+        let data = {};
+        try { data = await res.json(); } catch (_e) {}
+        if (!res.ok) throw new Error(data.error || ("Request failed (" + res.status + ")"));
+        return data;
+      }
+
+      function speakText(text, langLabel) {
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(String(text || "").slice(0, 600));
+        u.lang = LANG_CODES[langLabel] || "en-IN";
+        window.speechSynthesis.speak(u);
+      }
+
+      function toggleVoiceInput(onText) {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          alertNotice("Voice input is not supported in this browser. Try Chrome or Edge.");
+          return;
+        }
+        if (state.micActive && state.speechRec) {
+          state.speechRec.stop();
+          return;
+        }
+        const rec = new SR();
+        rec.lang = LANG_CODES[state.homeLanguage] || "en-IN";
+        rec.interimResults = false;
+        rec.onstart = () => { state.micActive = true; render(); };
+        rec.onresult = (ev) => {
+          const transcript = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : "";
+          if (transcript) onText(transcript);
+        };
+        rec.onerror = () => { state.micActive = false; render(); };
+        rec.onend = () => { state.micActive = false; render(); };
+        state.speechRec = rec;
+        rec.start();
+      }
+
+      function alertNotice(message) {
+        const modalRoot = document.getElementById("modalRoot");
+        clearNode(modalRoot);
+        modalRoot.appendChild(
+          el("div", { className: "modal-backdrop", onclick: (e) => { if (e.target.className === "modal-backdrop") clearNode(modalRoot); } },
+            el("div", { className: "modal-card" },
+              el("h3", { text: "Notice" }),
+              el("p", { text: message }),
+              el("div", { className: "mt-16" }, el("button", { className: "btn btn-primary", onclick: () => clearNode(modalRoot) }, "OK"))
+            )
+          )
+        );
+      }
+
+      function makeSvgSendIcon() {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("width", "18");
+        svg.setAttribute("height", "18");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "2");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+        const p1 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        p1.setAttribute("d", "M22 2L11 13");
+        const p2 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        p2.setAttribute("d", "M22 2L15 22l-4-9-9-4 20-7z");
+        svg.appendChild(p1);
+        svg.appendChild(p2);
+        return svg;
+      }
+
+      function navigate(view) {
+        state.view = view;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // -----------------------------------------------------------------
+      // Auth Modal
+      // -----------------------------------------------------------------
+      function openAuthModal(initialTab) {
+        const modalRoot = document.getElementById("modalRoot");
+        let tab = initialTab || "login";
+        let feedback = "";
+        let isError = false;
+
+        function draw() {
+          clearNode(modalRoot);
+          const tabs = [
+            { id: "login", label: "Login" },
+            { id: "register", label: "Register" },
+            { id: "forgot", label: "Forgot Password" },
+          ];
+          if (state.adminSetup.needsInitialClaim) tabs.push({ id: "adminClaim", label: "Setup Admin" });
+          else if (state.adminSetup.hasEnvPasscode) tabs.push({ id: "adminPasscode", label: "Admin Access" });
+
+          const formWrap = el("div");
+          if (tab === "login") {
+            const email = el("input", { type: "email", required: true, placeholder: "farmer@example.com" });
+            const pw = el("input", { type: "password", required: true, placeholder: "Your password" });
+            formWrap.appendChild(
+              el("form", {
+                onsubmit: async (e) => {
+                  e.preventDefault();
+                  try {
+                    const res = await apiFetch("/api/auth/login", { method: "POST", body: { email: email.value, password: pw.value } });
+                    state.user = res.user; state.token = res.token;
+                    localStorage.setItem("kisanmitra_token", res.token);
+                    clearNode(modalRoot); render();
+                  } catch (err) { feedback = err.message; isError = true; draw(); }
+                }
+              },
+                el("div", { className: "field" }, el("label", { text: "Email" }), email),
+                el("div", { className: "field mt-12" }, el("label", { text: "Password" }), pw),
+                el("button", { className: "btn btn-primary mt-16", type: "submit", style: "width:100%;" }, "Sign In")
+              )
+            );
+          } else if (tab === "register") {
+            const name = el("input", { type: "text", required: true, placeholder: "Full name" });
+            const email = el("input", { type: "email", required: true, placeholder: "Email address" });
+            const mobile = el("input", { type: "tel", placeholder: "+91..." });
+            const pw = el("input", { type: "password", required: true, placeholder: "Min 8 characters" });
+            const district = el("input", { type: "text", placeholder: "e.g., Mandya" });
+            const st = el("input", { type: "text", value: "Karnataka" });
+            const lang = el("select", null, LANGUAGES.filter(l => l !== "Auto").map(l => el("option", { value: l, text: l })));
+            formWrap.appendChild(
+              el("form", {
+                onsubmit: async (e) => {
+                  e.preventDefault();
+                  try {
+                    const res = await apiFetch("/api/auth/register", {
+                      method: "POST",
+                      body: { fullName: name.value, email: email.value, mobileNumber: mobile.value, password: pw.value, state: st.value, district: district.value, preferredLanguage: lang.value }
+                    });
+                    state.user = res.user; state.token = res.token;
+                    localStorage.setItem("kisanmitra_token", res.token);
+                    clearNode(modalRoot); render();
+                  } catch (err) { feedback = err.message; isError = true; draw(); }
+                }
+              },
+                el("div", { className: "field" }, el("label", { text: "Full Name" }), name),
+                el("div", { className: "field mt-12" }, el("label", { text: "Email" }), email),
+                el("div", { className: "form-grid mt-12" },
+                  el("div", { className: "field" }, el("label", { text: "Mobile" }), mobile),
+                  el("div", { className: "field" }, el("label", { text: "Language" }), lang)
+                ),
+                el("div", { className: "form-grid mt-12" },
+                  el("div", { className: "field" }, el("label", { text: "State" }), st),
+                  el("div", { className: "field" }, el("label", { text: "District" }), district)
+                ),
+                el("div", { className: "field mt-12" }, el("label", { text: "Password" }), pw),
+                el("button", { className: "btn btn-primary mt-16", type: "submit", style: "width:100%;" }, "Create Farmer Account")
+              )
+            );
+          } else if (tab === "forgot") {
+            const email = el("input", { type: "email", required: true, placeholder: "Registered email" });
+            formWrap.appendChild(
+              el("form", {
+                onsubmit: async (e) => {
+                  e.preventDefault();
+                  try {
+                    const res = await apiFetch("/api/auth/forgot-password", { method: "POST", body: { email: email.value } });
+                    feedback = res.message; isError = false; draw();
+                  } catch (err) { feedback = err.message; isError = true; draw(); }
+                }
+              },
+                el("p", { style: "font-size:0.88rem;color:var(--muted);margin-top:0;", text: "Enter your email to log a password reset request." }),
+                el("div", { className: "field" }, el("label", { text: "Email" }), email),
+                el("button", { className: "btn btn-primary mt-16", type: "submit", style: "width:100%;" }, "Request Reset")
+              )
+            );
+          } else if (tab === "adminClaim") {
+            const name = el("input", { type: "text", required: true, value: "Administrator" });
+            const email = el("input", { type: "email", required: true, placeholder: "admin@example.com" });
+            const pw = el("input", { type: "password", required: true, placeholder: "Strong password (min 8 chars)" });
+            formWrap.appendChild(
+              el("form", {
+                onsubmit: async (e) => {
+                  e.preventDefault();
+                  try {
+                    const res = await apiFetch("/api/auth/admin-claim", { method: "POST", body: { fullName: name.value, email: email.value, password: pw.value } });
+                    state.user = res.user; state.token = res.token;
+                    localStorage.setItem("kisanmitra_token", res.token);
+                    state.adminSetup.hasAdminAccount = true; state.adminSetup.needsInitialClaim = false;
+                    clearNode(modalRoot); navigate("admin");
+                  } catch (err) { feedback = err.message; isError = true; draw(); }
+                }
+              },
+                el("p", { style: "font-size:0.88rem;color:var(--muted);margin-top:0;", text: "First-run setup: claim the administrator account once. Afterwards, use standard Login." }),
+                el("div", { className: "field" }, el("label", { text: "Name" }), name),
+                el("div", { className: "field mt-12" }, el("label", { text: "Admin Email" }), email),
+                el("div", { className: "field mt-12" }, el("label", { text: "Password" }), pw),
+                el("button", { className: "btn btn-primary mt-16", type: "submit", style: "width:100%;" }, "Create Admin Account")
+              )
+            );
+          } else if (tab === "adminPasscode") {
+            const code = el("input", { type: "password", required: true, placeholder: "Server ADMIN_PASSCODE" });
+            formWrap.appendChild(
+              el("form", {
+                onsubmit: async (e) => {
+                  e.preventDefault();
+                  try {
+                    const res = await apiFetch("/api/auth/admin-passcode-login", { method: "POST", body: { passcode: code.value } });
+                    state.user = res.user; state.token = res.token;
+                    localStorage.setItem("kisanmitra_token", res.token);
+                    clearNode(modalRoot); navigate("admin");
+                  } catch (err) { feedback = err.message; isError = true; draw(); }
+                }
+              },
+                el("div", { className: "field" }, el("label", { text: "Administrator Passcode" }), code),
+                el("button", { className: "btn btn-primary mt-16", type: "submit", style: "width:100%;" }, "Sign In as Admin")
+              )
+            );
+          }
+
+          modalRoot.appendChild(
+            el("div", { className: "modal-backdrop", onclick: (e) => { if (e.target.className === "modal-backdrop") clearNode(modalRoot); } },
+              el("div", { className: "modal-card" },
+                el("div", { style: "display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;" },
+                  el("h3", { style: "margin:0;", text: "KisanMitra Account" }),
+                  el("button", { className: "btn btn-sm", onclick: () => clearNode(modalRoot) }, "Close")
+                ),
+                el("div", { className: "tabs" }, tabs.map(t => el("button", { type: "button", className: "tab-btn" + (tab === t.id ? " active" : ""), onclick: () => { tab = t.id; feedback = ""; draw(); } }, t.label))),
+                feedback ? el("div", { className: "notice" + (isError ? " error" : ""), text: feedback }) : null,
+                formWrap
+              )
+            )
+          );
+        }
+        draw();
+      }
+
+      // -----------------------------------------------------------------
+      // Navigation Bars
+      // -----------------------------------------------------------------
+      function renderNav() {
+        const mainNav = document.getElementById("mainNav");
+        const navActions = document.getElementById("navActions");
+        const subNav = document.getElementById("subNav");
+        clearNode(mainNav); clearNode(navActions); clearNode(subNav);
+
+        const primaryItems = [
+          ["home", "Home"],
+          ["crops", "Crop Advisor"],
+          ["soil", "Soil Testing"],
+          ["disease", "Disease Detection"],
+          ["weather", "Weather"],
+          ["about", "About"],
+        ];
+        primaryItems.forEach(([id, label]) => {
+          mainNav.appendChild(el("button", { type: "button", className: "nav-btn" + (state.view === id ? " active" : ""), onclick: () => navigate(id) }, label));
+        });
+
+        if (state.user) {
+          navActions.appendChild(el("button", { type: "button", className: "btn btn-sm", onclick: () => navigate("profile") }, state.user.full_name || state.user.email));
+          navActions.appendChild(el("button", {
+            type: "button", className: "btn btn-sm",
+            onclick: async () => {
+              try { await apiFetch("/api/auth/logout", { method: "POST" }); } catch (_e) {}
+              state.user = null; state.token = ""; state.homeSessionId = null;
+              localStorage.removeItem("kisanmitra_token");
+              navigate("home");
+            }
+          }, "Logout"));
+        } else {
+          navActions.appendChild(el("button", { type: "button", className: "btn btn-primary btn-sm", onclick: () => openAuthModal("login") }, "Login"));
+        }
+
+        const secondary = [
+          ["market", "Market Prices"],
+          ["farms", "My Farms"],
+          ["schemes", "Schemes & Events"],
+          ["knowledge", "Knowledge Base"],
+          ["chat", "Chat History"],
+          ["alerts", "Alerts"],
+          ["profile", "Profile"],
+        ];
+        if (state.user && state.user.role === "admin") secondary.push(["admin", "Admin Console"]);
+        secondary.forEach(([id, label]) => {
+          subNav.appendChild(el("button", { type: "button", className: "subnav-btn" + (state.view === id ? " active" : ""), onclick: () => navigate(id) }, label));
+        });
+      }
+
+      // -----------------------------------------------------------------
+      // Home View (Centered AI Chatbot + Suggestion Chips + Feature Cards)
+      // -----------------------------------------------------------------
+      function renderHome(root) {
+        const msgList = el("div", { className: "chat-messages", id: "homeMsgList" });
+        state.homeMessages.forEach((m) => {
+          const row = el("div", { className: "msg-row " + m.role });
+          const bubble = el("div", { className: "msg-bubble" });
+          if (m.imageUrl) bubble.appendChild(el("img", { src: m.imageUrl, className: "msg-img-preview", alt: "Uploaded crop photo" }));
+          bubble.appendChild(el("div", { text: m.content }));
+          if (m.role === "assistant" && m.content !== WELCOME_TEXT) {
+            const meta = el("div", { className: "msg-meta" },
+              el("span", { className: "tag", text: m.language || "English" }),
+              el("button", { type: "button", className: "btn btn-sm", onclick: () => speakText(m.content, m.language) }, "🔊 Listen")
+            );
+            (m.relatedDocs || []).slice(0, 2).forEach(d => meta.appendChild(el("span", { className: "tag warn", text: "Source: " + d.title })));
+            bubble.appendChild(meta);
+          }
+          row.appendChild(bubble);
+          msgList.appendChild(row);
+        });
+        if (state.homePending) {
+          msgList.appendChild(el("div", { className: "msg-row assistant" },
+            el("div", { className: "msg-bubble" },
+              el("div", { className: "typing-dots" }, el("span"), el("span"), el("span"))
+            )
+          ));
+        }
+
+        const inputEl = el("textarea", {
+          className: "chat-input",
+          placeholder: "Ask about crops, soil, fertilizers, diseases, weather, or schemes...",
+          rows: "2",
+        });
+
+        async function submitHomeMessage(forcedText) {
+          const txt = (forcedText !== undefined ? forcedText : inputEl.value).trim();
+          const imgFile = state.homeImageFile;
+          if (!txt && !imgFile) return;
+          if (state.homePending) return;
+
+          const previewUrl = state.homeImageUrl;
+          state.homeMessages.push({ role: "user", content: txt || "Analyze this crop photo.", imageUrl: previewUrl });
+          state.homePending = true;
+          state.homeImageFile = null;
+          state.homeImageUrl = "";
+          inputEl.value = "";
+          render();
+
+          try {
+            const fd = new FormData();
+            fd.append("message", txt);
+            fd.append("language", state.homeLanguage);
+            if (state.homeSessionId) fd.append("sessionId", String(state.homeSessionId));
+            fd.append("history", JSON.stringify(state.homeMessages.filter(m => m.content !== WELCOME_TEXT).slice(-8).map(m => ({ role: m.role, content: m.content }))));
+            if (imgFile) fd.append("image", imgFile);
+
+            const res = await apiFetch("/api/chat/home", { method: "POST", body: fd });
+            if (res.sessionId) state.homeSessionId = res.sessionId;
+            state.homeMessages.push({
+              role: "assistant",
+              content: res.reply,
+              language: res.detectedLanguage || state.homeLanguage,
+              relatedDocs: res.relatedDocs || [],
+            });
+          } catch (err) {
+            state.homeMessages.push({
+              role: "assistant",
+              content: "Unable to get a response right now: " + err.message,
+              language: "English",
+              relatedDocs: [],
+            });
+          } finally {
+            state.homePending = false;
+            render();
+            const ml = document.getElementById("homeMsgList");
+            if (ml) ml.scrollTop = ml.scrollHeight;
+          }
+        }
+
+        inputEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            submitHomeMessage();
+          }
+        });
+
+        const fileInput = el("input", {
+          type: "file", accept: "image/*", className: "hidden",
+          onchange: () => {
+            const f = fileInput.files && fileInput.files[0];
+            if (!f) return;
+            state.homeImageFile = f;
+            state.homeImageUrl = URL.createObjectURL(f);
+            render();
+          }
+        });
+
+        const langSelect = el("select", {
+          className: "lang-select",
+          onchange: (e) => { state.homeLanguage = e.target.value; }
+        }, LANGUAGES.map(l => el("option", { value: l, selected: state.homeLanguage === l, text: l })));
+
+        const hero = el("section", { className: "hero-wrap" },
+          el("div", { className: "chat-shell" },
+            el("div", { className: "chat-header" },
+              el("div", null,
+                el("h1", { text: "Your Smart Farming Assistant 🌱" }),
+                el("p", { text: "Ask anything about farming, crops, soil, fertilizers and plant diseases." })
+              ),
+              el("div", { className: "chat-controls" },
+                langSelect,
+                el("button", {
+                  type: "button", className: "btn btn-sm",
+                  onclick: () => {
+                    state.homeMessages = [{ role: "assistant", content: WELCOME_TEXT, language: "English", relatedDocs: [] }];
+                    state.homeSessionId = null;
+                    state.homeImageFile = null;
+                    state.homeImageUrl = "";
+                    render();
+                  }
+                }, "Clear")
+              )
+            ),
+            msgList,
+            el("div", { className: "chat-composer" },
+              state.homeImageFile ? el("div", { className: "attachment-bar" },
+                el("img", { src: state.homeImageUrl, alt: "preview" }),
+                el("span", { style: "font-size:0.86rem;font-weight:600;flex:1;", text: state.homeImageFile.name }),
+                el("button", { type: "button", className: "btn btn-sm", onclick: () => { state.homeImageFile = null; state.homeImageUrl = ""; render(); } }, "Remove")
+              ) : null,
+              el("div", { className: "composer-row" },
+                fileInput,
+                el("button", { type: "button", className: "btn btn-icon", title: "Upload crop photo", onclick: () => fileInput.click() }, "📷"),
+                el("button", { type: "button", className: "btn btn-icon" + (state.micActive ? " mic-active" : ""), title: "Voice input", onclick: () => toggleVoiceInput((t) => { inputEl.value = (inputEl.value + " " + t).trim(); }) }, "🎤"),
+                inputEl,
+                el("button", { type: "button", className: "btn btn-primary btn-icon", title: "Send message", disabled: state.homePending, onclick: () => submitHomeMessage() }, makeSvgSendIcon())
+              ),
+              el("div", { className: "chips-wrap" },
+                SUGGESTED_QUESTIONS.map(q => el("button", { type: "button", className: "chip", disabled: state.homePending, onclick: () => submitHomeMessage(q) }, q))
+              )
+            )
+          )
+        );
+
+        const features = [
+          ["crops", "🌾", "AI Crop Recommendations", "Match soil type, pH, rainfall, season, and land area to suitable Indian crops."],
+          ["soil", "🧪", "Soil Health Testing", "ICAR-aligned NPK, pH, OC, and EC analysis with optional lab report upload."],
+          ["disease", "🦠", "Plant Disease Detection", "Upload leaf photographs for preliminary symptoms, causes, and KVK guidance."],
+          ["weather", "🌦️", "Live Weather Advisories", "Real-time 5-day Open-Meteo forecasts with smart irrigation & spraying tips."],
+          ["market", "💰", "Mandi Prices & MSP", "Official GOI MSP reference benchmarks and optional live AGMARKNET feed."],
+          ["schemes", "🏛️", "Government Schemes & KVK", "PM-KISAN, PMFBY, Soil Health Card, KCC, and upcoming training workshops."],
+        ];
+
+        const featSection = el("section", { className: "container" },
+          el("div", { className: "section-head" },
+            el("div", null,
+              el("h2", { text: "Complete Digital Farming Toolkit" }),
+              el("p", { text: "Choose any specialized module below to run detailed farm analysis." })
+            )
+          ),
+          el("div", { className: "grid-3" },
+            features.map(([id, icon, title, desc]) =>
+              el("div", { className: "card feature-card", onclick: () => navigate(id) },
+                el("span", { className: "feature-icon", text: icon }),
+                el("h3", { text: title }),
+                el("p", { text: desc })
+              )
+            )
+          )
+        );
+
+        root.appendChild(hero);
+        root.appendChild(featSection);
+        setTimeout(() => { const ml = document.getElementById("homeMsgList"); if (ml) ml.scrollTop = ml.scrollHeight; }, 0);
+      }
+
+      function requireLoginCard(title) {
+        return el("div", { className: "card" },
+          el("h3", { text: "Sign in required for " + title }),
+          el("p", { text: "Create a free farmer account or sign in to save your field records and history privately." }),
+          el("button", { className: "btn btn-primary mt-16", onclick: () => openAuthModal("login") }, "Login / Register")
+        );
+      }
+
+      // -----------------------------------------------------------------
+      // Crop Advisor View
+      // -----------------------------------------------------------------
+      function renderCropAdvisor(root) {
+        const box = el("section", { className: "container" },
+          el("div", { className: "section-head" },
+            el("div", null, el("h2", { text: "AI Crop Recommendation" }), el("p", { text: "Get crop suitability estimates grounded in Indian soil and season parameters." }))
+          )
+        );
+        if (!state.user) { box.appendChild(requireLoginCard("Crop Recommendations")); root.appendChild(box); return; }
+
+        const fields = {
+          state: el("input", { value: "Karnataka" }),
+          district: el("input", { value: "Bengaluru Rural" }),
+          village: el("input", { placeholder: "Village name" }),
+          soilType: el("select", null, ["Red Loamy", "Black (Regur)", "Alluvial", "Sandy Loam", "Clay Loam"].map(x => el("option", { value: x, text: x }))),
+          season: el("select", null, ["Kharif", "Rabi", "Summer / Zaid", "All Season"].map(x => el("option", { value: x, text: x }))),
+          irrigationAvailability: el("select", null, ["Borewell", "Canal", "Drip", "Rainfed", "Tank"].map(x => el("option", { value: x, text: x }))),
+          soilPh: el("input", { type: "number", step: "0.1", value: "6.5" }),
+          nitrogen: el("input", { type: "number", value: "240" }),
+          phosphorus: el("input", { type: "number", value: "14" }),
+          potassium: el("input", { type: "number", value: "160" }),
+          temperature: el("input", { type: "number", value: "28" }),
+          rainfall: el("input", { type: "number", value: "750" }),
+          landAreaAcres: el("input", { type: "number", step: "0.1", value: "2.5" }),
+        };
+        const out = el("div", { className: "mt-24" });
+        const form = el("form", {
+          className: "card",
+          onsubmit: async (e) => {
+            e.preventDefault();
+            clearNode(out); out.appendChild(el("div", { className: "notice", text: "Generating crop recommendations..." }));
+            try {
+              const payload = {};
+              Object.keys(fields).forEach(k => payload[k] = fields[k].value);
+              const res = await apiFetch("/api/recommendations", { method: "POST", body: payload });
+              clearNode(out);
+              const list = (res.result && res.result.recommendations) || [];
+              out.appendChild(el("div", { className: "notice", text: (res.result && res.result.generalAdvisory) || "Recommendations ready." }));
+              out.appendChild(el("div", { className: "grid-2" }, list.map(c =>
+                el("div", { className: "card" },
+                  el("h3", { text: c.cropName }),
+                  el("p", { text: c.reasons }),
+                  el("div", { className: "mt-12", style: "font-size:0.86rem;" },
+                    el("div", null, el("strong", { text: "Season: " }), c.growingSeason),
+                    el("div", null, el("strong", { text: "Duration: " }), c.expectedDuration),
+                    el("div", null, el("strong", { text: "Water: " }), c.waterRequirement),
+                    el("div", null, el("strong", { text: "Fertilizer: " }), c.fertilizerGuidance),
+                    el("div", null, el("strong", { text: "Risks: " }), c.possibleRisks),
+                    el("div", { className: "mt-12" }, el("span", { className: "tag warn", text: c.estimateNote || "Estimate — verify locally" }))
+                  )
+                )
+              )));
+            } catch (err) {
+              clearNode(out); out.appendChild(el("div", { className: "notice error", text: err.message }));
+            }
+          }
+        },
+          el("div", { className: "form-grid" },
+            Object.entries({
+              State: fields.state, District: fields.district, Village: fields.village,
+              "Soil Type": fields.soilType, Season: fields.season, Irrigation: fields.irrigationAvailability,
+              "Soil pH": fields.soilPh, "Nitrogen (kg/ha)": fields.nitrogen, "Phosphorus (kg/ha)": fields.phosphorus,
+              "Potassium (kg/ha)": fields.potassium, "Temperature (°C)": fields.temperature,
+              "Rainfall (mm)": fields.rainfall, "Land Area (acres)": fields.landAreaAcres
+            }).map(([lbl, ctrl]) => el("div", { className: "field" }, el("label", { text: lbl }), ctrl))
+          ),
+          el("button", { className: "btn btn-primary mt-16", type: "submit" }, "Recommend Suitable Crops")
+        );
+        box.appendChild(form);
+        box.appendChild(out);
+        root.appendChild(box);
+      }
+
+      // -----------------------------------------------------------------
+      // Soil Testing View
+      // -----------------------------------------------------------------
+      function renderSoil(root) {
+        const box = el("section", { className: "container" },
+          el("div", { className: "section-head" },
+            el("div", null, el("h2", { text: "Soil Testing & Health Analysis" }), el("p", { text: "Evaluated against ICAR Soil Health Card reference thresholds." }))
+          )
+        );
+        if (!state.user) { box.appendChild(requireLoginCard("Soil Testing")); root.appendChild(box); return; }
+
+        const sample = el("input", { value: "North Plot Sample" });
+        const ph = el("input", { type: "number", step: "0.1", required: true, value: "6.4" });
+        const n = el("input", { type: "number", required: true, value: "210" });
+        const p = el("input", { type: "number", required: true, value: "9" });
+        const k = el("input", { type: "number", required: true, value: "155" });
+        const oc = el("input", { type: "number", step: "0.01", value: "0.45" });
+        const ec = el("input", { type: "number", step: "0.01", value: "0.40" });
+        const fileEl = el("input", { type: "file", accept: ".pdf,.txt,.csv,.docx,.jpg,.jpeg,.png" });
+        const resBox = el("div", { className: "mt-24" });
+        const histBox = el("div", { className: "mt-24" });
+
+        async function loadHistory() {
+          try {
+            const data = await apiFetch("/api/soil-tests");
+            clearNode(histBox);
+            histBox.appendChild(el("h3", { text: "Saved Soil Test History" }));
+            if (!data.tests.length) { histBox.appendChild(el("p", { text: "No soil tests saved yet." })); return; }
+            histBox.appendChild(el("div", { className: "table-wrap mt-12" },
+              el("table", null,
+                el("thead", null, el("tr", null, ["Sample", "pH", "N / P / K", "Status", "Suitable Crops", "Date"].map(h => el("th", { text: h })))),
+                el("tbody", null, data.tests.map(t => el("tr", null,
+                  el("td", { text: t.sample_label }),
+                  el("td", { text: String(t.ph) }),
+                  el("td", { text: `${t.nitrogen} / ${t.phosphorus} / ${t.potassium}` }),
+                  el("td", null, el("span", { className: "tag" + (t.soil_status === "Healthy" ? "" : " warn"), text: t.soil_status })),
+                  el("td", { text: (t.suitable_crops || []).join(", ") }),
+                  el("td", { text: (t.tested_at || "").slice(0, 10) })
+                )))
+              )
+            ));
+          } catch (_e) {}
+        }
+
+        box.appendChild(el("form", {
+          className: "card",
+          onsubmit: async (e) => {
+            e.preventDefault();
+            clearNode(resBox); resBox.appendChild(el("div", { className: "notice", text: "Analyzing soil health..." }));
+            try {
+              const fd = new FormData();
+              fd.append("sampleLabel", sample.value);
+              fd.append("ph", ph.value); fd.append("nitrogen", n.value);
+              fd.append("phosphorus", p.value); fd.append("potassium", k.value);
+              if (oc.value) fd.append("organicCarbon", oc.value);
+              if (ec.value) fd.append("electricalConductivity", ec.value);
+              if (fileEl.files && fileEl.files[0]) fd.append("report", fileEl.files[0]);
+              const r = await apiFetch("/api/soil-tests", { method: "POST", body: fd });
+              const ev = r.evaluation;
+              clearNode(resBox);
+              resBox.appendChild(el("div", { className: "card" },
+                el("h3", { text: "Soil Status: " + ev.soilStatus }),
+                el("div", { className: "table-wrap mt-12" },
+                  el("table", null,
+                    el("thead", null, el("tr", null, ["Parameter", "Value", "ICAR Range", "Rating", "Note"].map(h => el("th", { text: h })))),
+                    el("tbody", null, ev.parameters.map(row => el("tr", null,
+                      el("td", { text: row.name }), el("td", { text: row.value }),
+                      el("td", { text: row.referenceRange }),
+                      el("td", null, el("span", { className: "tag" + (row.rating === "Optimal" ? "" : " warn"), text: row.rating })),
+                      el("td", { text: row.note })
+                    )))
+                  )
+                ),
+                el("p", { className: "mt-12" }, el("strong", { text: "Suitable Crops: " }), (ev.suitableCrops || []).join(", ")),
+                el("p", { className: "mt-12" }, el("strong", { text: "Improvement Guidance: " }), ev.improvementGuidance),
+                el("p", { className: "mt-12" }, el("strong", { text: "Fertilizer Guidance: " }), ev.fertilizerGuidance),
+                r.aiAnalysisText ? el("div", { className: "notice mt-16", style: "white-space:pre-wrap;", text: r.aiAnalysisText }) : null
+              ));
+              loadHistory();
+            } catch (err) { clearNode(resBox); resBox.appendChild(el("div", { className: "notice error", text: err.message })); }
+          }
+        },
+          el("div", { className: "form-grid" },
+            el("div", { className: "field" }, el("label", { text: "Sample Label" }), sample),
+            el("div", { className: "field" }, el("label", { text: "Soil pH" }), ph),
+            el("div", { className: "field" }, el("label", { text: "Nitrogen (kg/ha)" }), n),
+            el("div", { className: "field" }, el("label", { text: "Phosphorus (kg/ha)" }), p),
+            el("div", { className: "field" }, el("label", { text: "Potassium (kg/ha)" }), k),
+            el("div", { className: "field" }, el("label", { text: "Organic Carbon (%)" }), oc),
+            el("div", { className: "field" }, el("label", { text: "EC (dS/m)" }), ec),
+            el("div", { className: "field" }, el("label", { text: "Soil Report File (optional)" }), fileEl)
+          ),
+          el("button", { className: "btn btn-primary mt-16", type: "submit" }, "Analyze Soil Health")
+        ));
+        box.appendChild(resBox); box.appendChild(histBox); root.appendChild(box);
+        loadHistory();
+      }
+
+      // -----------------------------------------------------------------
+      // Disease Detection View
+      // -----------------------------------------------------------------
+      function renderDisease(root) {
+        const box = el("section", { className: "container" },
+          el("div", { className: "section-head" },
+            el("div", null, el("h2", { text: "Plant Disease Detection" }), el("p", { text: "Upload a clear daylight leaf photo for preliminary symptom analysis." }))
+          )
+        );
+        if (!state.user) { box.appendChild(requireLoginCard("Disease Detection")); root.appendChild(box); return; }
+
+        const fileEl = el("input", { type: "file", accept: "image/*", required: true });
+        const notesEl = el("textarea", { rows: "2", placeholder: "Optional notes: crop name, leaf age, weather conditions..." });
+        const out = el("div", { className: "mt-24" });
+        const hist = el("div", { className: "mt-24" });
+
+        async function loadHistory() {
+          try {
+            const data = await apiFetch("/api/disease-reports");
+            clearNode(hist);
+            hist.appendChild(el("h3", { text: "Recent Leaf Scan Reports" }));
+            if (!data.reports.length) { hist.appendChild(el("p", { text: "No leaf scans yet." })); return; }
+            hist.appendChild(el("div", { className: "grid-2 mt-12" }, data.reports.map(r => el("div", { className: "card" },
+              el("h3", { text: `${r.crop_name || "Crop"} — ${r.possible_disease || "Review"}` }),
+              el("p", { text: r.suggested_treatment }),
+              el("div", { className: "mt-12" }, el("span", { className: "tag warn", text: (r.created_at || "").slice(0, 10) }))
+            ))));
+          } catch (_e) {}
+        }
+
+        box.appendChild(el("form", {
+          className: "card",
+          onsubmit: async (e) => {
+            e.preventDefault();
+            if (!fileEl.files || !fileEl.files[0]) return;
+            clearNode(out); out.appendChild(el("div", { className: "notice", text: "Inspecting leaf photograph..." }));
+            try {
+              const fd = new FormData();
+              fd.append("image", fileEl.files[0]);
+              fd.append("notes", notesEl.value);
+              const res = await apiFetch("/api/disease-reports", { method: "POST", body: fd });
+              const a = res.analysis;
+              clearNode(out);
+              out.appendChild(el("div", { className: "card" },
+                el("h3", { text: `${a.cropName}: ${a.possibleDisease}` }),
+                el("p", null, el("strong", { text: "Symptoms: " }), (a.visibleSymptoms || []).join(", ")),
+                el("p", { className: "mt-12" }, el("strong", { text: "Possible Causes: " }), a.possibleCauses),
+                el("p", { className: "mt-12" }, el("strong", { text: "Preventive Measures: " }), a.preventiveMeasures),
+                el("p", { className: "mt-12" }, el("strong", { text: "Suggested Next Steps: " }), a.suggestedTreatment),
+                el("p", { className: "mt-12" }, el("strong", { text: "When to Contact Expert: " }), a.whenToContactExpert),
+                el("div", { className: "notice warn mt-12", text: a.confidenceNote })
+              ));
+              loadHistory();
+            } catch (err) { clearNode(out); out.appendChild(el("div", { className: "notice error", text: err.message })); }
+          }
+        },
+          el("div", { className: "field" }, el("label", { text: "Leaf / Crop Photograph" }), fileEl),
+          el("div", { className: "field mt-12" }, el("label", { text: "Field Notes" }), notesEl),
+          el("button", { className: "btn btn-primary mt-16", type: "submit" }, "Analyze Crop Photo")
+        ));
+        box.appendChild(out); box.appendChild(hist); root.appendChild(box);
+        loadHistory();
+      }
+
+      // -----------------------------------------------------------------
+      // Weather View
+      // -----------------------------------------------------------------
+      function renderWeather(root) {
+        const locInput = el("input", { value: "Bengaluru", placeholder: "Enter village, district, or city" });
+        const out = el("div", { className: "mt-16" });
+
+        async function loadWeather() {
+          clearNode(out); out.appendChild(el("div", { className: "notice", text: "Fetching live Open-Meteo forecast..." }));
+          try {
+            const w = await apiFetch("/api/weather?location=" + encodeURIComponent(locInput.value.trim() || "Bengaluru"));
+            clearNode(out);
+            out.appendChild(el("div", { className: "card" },
+              el("h3", { text: `${w.resolvedName} — ${w.condition}` }),
+              el("div", { className: "stat-row mt-12" },
+                el("div", { className: "stat-box" }, el("div", { className: "stat-num", text: `${w.temperatureC}°C` }), el("div", { className: "stat-lbl", text: "Temperature" })),
+                el("div", { className: "stat-box" }, el("div", { className: "stat-num", text: `${w.humidityPct}%` }), el("div", { className: "stat-lbl", text: "Humidity" })),
+                el("div", { className: "stat-box" }, el("div", { className: "stat-num", text: `${w.rainfallMm} mm` }), el("div", { className: "stat-lbl", text: "Rain Now" })),
+                el("div", { className: "stat-box" }, el("div", { className: "stat-num", text: `${w.windSpeedKmh} km/h` }), el("div", { className: "stat-lbl", text: "Wind" }))
+              ),
+              el("div", { className: "mt-12" }, (w.advisories || []).map(a =>
+                el("div", { className: "notice" + (a.level === "alert" ? " error" : a.level === "warning" ? " warn" : "") },
+                  el("strong", { text: a.title + ": " }), a.advice
+                )
+              )),
+              el("div", { className: "table-wrap mt-12" },
+                el("table", null,
+                  el("thead", null, el("tr", null, ["Date", "Condition", "Max / Min", "Rain", "Max Wind"].map(h => el("th", { text: h })))),
+                  el("tbody", null, (w.forecast || []).map(d => el("tr", null,
+                    el("td", { text: d.date }), el("td", { text: d.condition }),
+                    el("td", { text: `${d.tempMaxC}°C / ${d.tempMinC}°C` }),
+                    el("td", { text: `${d.rainMm} mm` }), el("td", { text: `${d.windMaxKmh} km/h` })
+                  )))
+                )
+              )
+            ));
+          } catch (err) { clearNode(out); out.appendChild(el("div", { className: "notice error", text: err.message })); }
+        }
+
+        root.appendChild(el("section", { className: "container" },
+          el("div", { className: "section-head" }, el("div", null, el("h2", { text: "Live Weather & Farming Advisories" }), el("p", { text: "Powered by Open-Meteo live forecasts." }))),
+          el("form", { className: "card flex-gap", onsubmit: (e) => { e.preventDefault(); loadWeather(); } },
+            locInput, el("button", { className: "btn btn-primary", type: "submit" }, "Check Weather")
+          ),
+          out
+        ));
+        loadWeather();
+      }
+
+      // -----------------------------------------------------------------
+      // Market Prices View
+      // -----------------------------------------------------------------
+      function renderMarket(root) {
+        const cropIn = el("input", { placeholder: "Crop (e.g., Ragi, Paddy)" });
+        const stateIn = el("input", { placeholder: "State (optional)" });
+        const out = el("div", { className: "mt-16" });
+
+        async function load() {
+          clearNode(out);
+          try {
+            const q = new URLSearchParams({ crop: cropIn.value.trim(), state: stateIn.value.trim() });
+            const res = await apiFetch("/api/market-prices?" + q.toString());
+            out.appendChild(el("div", { className: "notice" + (res.liveConfigured ? "" : " warn"), text: `${res.sourceStatus} ${res.note}` }));
+            out.appendChild(el("div", { className: "table-wrap" },
+              el("table", null,
+                el("thead", null, el("tr", null, ["Crop", "Market", "District / State", "Min / Modal / Max (Rs/Qtl)", "Source", "Date"].map(h => el("th", { text: h })))),
+                el("tbody", null, (res.records || []).map(r => el("tr", null,
+                  el("td", { text: r.crop_name }), el("td", { text: r.market_name }),
+                  el("td", { text: `${r.district}, ${r.state}` }),
+                  el("td", { text: `₹${r.min_price} / ₹${r.modal_price} / ₹${r.max_price}` }),
+                  el("td", null, el("span", { className: "tag" + (r.source_type === "Live AGMARKNET" ? "" : " warn"), text: r.source_type })),
+                  el("td", { text: r.market_date })
+                )))
+              )
+            ));
+          } catch (err) { out.appendChild(el("div", { className: "notice error", text: err.message })); }
+        }
+
+        root.appendChild(el("section", { className: "container" },
+          el("div", { className: "section-head" }, el("div", null, el("h2", { text: "Market Prices & GOI MSP" }), el("p", { text: "Transparent source labeling for live AGMARKNET vs GOI MSP benchmarks." }))),
+          el("form", { className: "card flex-gap", onsubmit: (e) => { e.preventDefault(); load(); } },
+            cropIn, stateIn, el("button", { className: "btn btn-primary", type: "submit" }, "Filter Prices")
+          ),
+          out
+        ));
+        load();
+      }
+
+      // -----------------------------------------------------------------
+      // Farms & Crop Calendar
+      // -----------------------------------------------------------------
+      function renderFarms(root) {
+        const box = el("section", { className: "container" },
+          el("div", { className: "section-head" }, el("div", null, el("h2", { text: "My Farms & Crop Calendar" }), el("p", { text: "Track plots, soil types, irrigation, sowing and harvest dates." })))
+        );
+        if (!state.user) { box.appendChild(requireLoginCard("My Farms")); root.appendChild(box); return; }
+
+        const name = el("input", { required: true, placeholder: "Plot Name (e.g., East Borewell Plot)" });
+        const area = el("input", { type: "number", step: "0.1", required: true, placeholder: "Acres" });
+        const soil = el("input", { value: "Red Loamy" });
+        const irr = el("input", { value: "Borewell" });
+        const crops = el("input", { placeholder: "Ragi, Tomato" });
+        const sow = el("input", { type: "date" });
+        const harv = el("input", { type: "date" });
+        const list = el("div", { className: "grid-2 mt-24" });
+
+        async function load() {
+          const data = await apiFetch("/api/farms");
+          clearNode(list);
+          if (!data.farms.length) { list.appendChild(el("div", { className: "card", text: "No farm plots saved yet." })); return; }
+          data.farms.forEach(f => list.appendChild(el("div", { className: "card" },
+            el("h3", { text: `${f.name} (${f.land_area_acres} ac)` }),
+            el("p", { text: `${f.soil_type} · ${f.irrigation_type}` }),
+            el("p", { className: "mt-12", text: `Crops: ${f.crops_cultivated || "—"}` }),
+            el("p", { text: `Sowing: ${f.sowing_date || "—"} | Harvest: ${f.harvesting_date || "—"}` }),
+            el("button", { className: "btn btn-danger btn-sm mt-12", onclick: async () => { await apiFetch("/api/farms/" + f.id, { method: "DELETE" }); load(); } }, "Delete")
+          )));
+        }
+
+        box.appendChild(el("form", {
+          className: "card",
+          onsubmit: async (e) => {
+            e.preventDefault();
+            await apiFetch("/api/farms", {
+              method: "POST",
+              body: { name: name.value, land_area_acres: area.value, soil_type: soil.value, irrigation_type: irr.value, crops_cultivated: crops.value, sowing_date: sow.value, harvesting_date: harv.value }
+            });
+            name.value = ""; area.value = ""; crops.value = ""; load();
+          }
+        },
+          el("div", { className: "form-grid" },
+            el("div", { className: "field" }, el("label", { text: "Farm Name" }), name),
+            el("div", { className: "field" }, el("label", { text: "Area (Acres)" }), area),
+            el("div", { className: "field" }, el("label", { text: "Soil Type" }), soil),
+            el("div", { className: "field" }, el("label", { text: "Irrigation" }), irr),
+            el("div", { className: "field" }, el("label", { text: "Crops" }), crops),
+            el("div", { className: "field" }, el("label", { text: "Sowing Date" }), sow),
+            el("div", { className: "field" }, el("label", { text: "Harvest Date" }), harv)
+          ),
+          el("button", { className: "btn btn-primary mt-16", type: "submit" }, "Add Farm Plot")
+        ));
+        box.appendChild(list); root.appendChild(box); load();
+      }
+
+      // -----------------------------------------------------------------
+      // Schemes & Events
+      // -----------------------------------------------------------------
+      function renderSchemes(root) {
+        const sList = el("div", { className: "grid-2" });
+        const eList = el("div", { className: "grid-2 mt-12" });
+        root.appendChild(el("section", { className: "container" },
+          el("div", { className: "section-head" }, el("div", null, el("h2", { text: "Government Schemes" }), el("p", { text: "Official central & state agricultural support programs." }))),
+          sList,
+          el("div", { className: "section-head mt-24" }, el("div", null, el("h2", { text: "Upcoming KVK Trainings & Events" }))),
+          eList
+        ));
+        apiFetch("/api/schemes").then(d => {
+          d.schemes.forEach(s => {
+            const href = safeHref(s.official_url);
+            sList.appendChild(el("div", { className: "card" },
+              el("span", { className: "tag", text: s.short_code || s.category }),
+              el("h3", { className: "mt-12", text: s.title }),
+              el("p", { text: s.summary }),
+              el("p", { className: "mt-12" }, el("strong", { text: "Benefits: " }), s.benefits),
+              href ? el("a", { href, target: "_blank", rel: "noopener noreferrer", className: "btn btn-sm mt-12" }, "Official Portal ↗") : null
+            ));
+          });
+        });
+        apiFetch("/api/events").then(d => {
+          d.events.forEach(ev => {
+            const href = safeHref(ev.registration_url);
+            eList.appendChild(el("div", { className: "card" },
+              el("span", { className: "tag warn", text: ev.event_date }),
+              el("h3", { className: "mt-12", text: ev.title }),
+              el("p", { text: `${ev.organizer} · ${ev.location} (${ev.state})` }),
+              el("p", { className: "mt-12", text: ev.description }),
+              href ? el("a", { href, target: "_blank", rel: "noopener noreferrer", className: "btn btn-sm mt-12" }, "Details ↗") : null
+            ));
+          });
+        });
+      }
+
+      // -----------------------------------------------------------------
+      // Knowledge Base Search
+      // -----------------------------------------------------------------
+      function renderKnowledge(root) {
+        const qIn = el("input", { placeholder: "Search ICAR handbooks (e.g., yellow leaves, pH, blight)..." });
+        const out = el("div", { className: "mt-16" });
+
+        async function run() {
+          const data = await apiFetch("/api/knowledge/search?q=" + encodeURIComponent(qIn.value.trim()));
+          clearNode(out);
+          if (data.results.length) {
+            out.appendChild(el("h3", { text: "Matched Excerpts" }));
+            out.appendChild(el("div", { className: "grid-2 mt-12" }, data.results.map(r => el("div", { className: "card" },
+              el("span", { className: "tag", text: `${r.title} (${r.score})` }),
+              el("p", { className: "mt-12", text: r.excerpt })
+            ))));
+          }
+          out.appendChild(el("h3", { className: "mt-24", text: "Indexed Documents" }));
+          out.appendChild(el("div", { className: "table-wrap mt-12" },
+            el("table", null,
+              el("thead", null, el("tr", null, ["Title", "Filename", "Category", "Chunks", "Source"].map(h => el("th", { text: h })))),
+              el("tbody", null, (data.documents || []).map(d => el("tr", null,
+                el("td", { text: d.title }), el("td", { text: d.filename }), el("td", { text: d.category }),
+                el("td", { text: String(d.chunk_count) }), el("td", { text: d.source_label })
+              )))
+            )
+          ));
+        }
+
+        root.appendChild(el("section", { className: "container" },
+          el("div", { className: "section-head" }, el("div", null, el("h2", { text: "Agricultural Knowledge Base (RAG)" }), el("p", { text: "Hybrid SQLite + Gemini embedding search over indexed handbooks." }))),
+          el("form", { className: "card flex-gap", onsubmit: (e) => { e.preventDefault(); run(); } },
+            qIn, el("button", { className: "btn btn-primary", type: "submit" }, "Search Handbooks")
+          ),
+          out
+        ));
+        run();
+      }
+
+      // -----------------------------------------------------------------
+      // Saved Chat History View
+      // -----------------------------------------------------------------
+      function renderChatHistory(root) {
+        const box = el("section", { className: "container" },
+          el("div", { className: "section-head" }, el("div", null, el("h2", { text: "Saved Chat History" }), el("p", { text: "Review previous conversations saved in your account." })))
+        );
+        if (!state.user) { box.appendChild(requireLoginCard("Chat History")); root.appendChild(box); return; }
+
+        const list = el("div", { className: "grid-2" });
+        const detail = el("div", { className: "card mt-24" });
+
+        async function load() {
+          const data = await apiFetch("/api/chat/sessions");
+          clearNode(list);
+          if (!data.sessions.length) { list.appendChild(el("div", { className: "card", text: "No saved chat sessions yet. Start chatting on the Home page!" })); return; }
+          data.sessions.forEach(s => list.appendChild(el("div", { className: "card" },
+            el("h3", { text: s.title }),
+            el("p", { text: `Language: ${s.language} · Updated ${(s.updated_at || "").slice(0, 16)}` }),
+            el("div", { className: "flex-gap mt-12" },
+              el("button", {
+                className: "btn btn-primary btn-sm",
+                onclick: async () => {
+                  const m = await apiFetch(`/api/chat/sessions/${s.id}/messages`);
+                  clearNode(detail);
+                  detail.appendChild(el("h3", { text: s.title }));
+                  m.messages.forEach(msg => detail.appendChild(el("div", { className: "notice mt-12", style: "white-space:pre-wrap;" },
+                    el("strong", { text: (msg.role === "user" ? "You: " : "KisanMitra: ") }), msg.content
+                  )));
+                }
+              }, "Open"),
+              el("button", { className: "btn btn-danger btn-sm", onclick: async () => { await apiFetch(`/api/chat/sessions/${s.id}`, { method: "DELETE" }); load(); } }, "Delete")
+            )
+          )));
+        }
+
+        box.appendChild(list); box.appendChild(detail); root.appendChild(box); load();
+      }
+
+      // -----------------------------------------------------------------
+      // Alerts View
+      // -----------------------------------------------------------------
+      function renderAlerts(root) {
+        const box = el("section", { className: "container" },
+          el("div", { className: "section-head" }, el("div", null, el("h2", { text: "Alerts & Farm Reminders" })))
+        );
+        if (!state.user) { box.appendChild(requireLoginCard("Alerts")); root.appendChild(box); return; }
+
+        const title = el("input", { required: true, placeholder: "Reminder title (e.g., Top-dress urea)" });
+        const msg = el("input", { required: true, placeholder: "Short reminder details" });
+        const due = el("input", { type: "date" });
+        const list = el("div", { className: "mt-16" });
+
+        async function load() {
+          const data = await apiFetch("/api/notifications");
+          clearNode(list);
+          if (!data.notifications.length) { list.appendChild(el("div", { className: "card", text: "No alerts yet." })); return; }
+          data.notifications.forEach(n => list.appendChild(el("div", { className: "card mt-12" },
+            el("div", { className: "flex-gap", style: "justify-content:space-between;" },
+              el("strong", { text: n.title }),
+              el("span", { className: "tag" + (n.is_read ? "" : " warn"), text: n.is_read ? "Read" : "Unread" })
+            ),
+            el("p", { className: "mt-12", text: n.message }),
+            !n.is_read ? el("button", { className: "btn btn-sm mt-12", onclick: async () => { await apiFetch(`/api/notifications/${n.id}/read`, { method: "PATCH" }); load(); } }, "Mark Read") : null
+          )));
+        }
+
+        box.appendChild(el("form", {
+          className: "card flex-gap",
+          onsubmit: async (e) => {
+            e.preventDefault();
+            await apiFetch("/api/notifications", { method: "POST", body: { title: title.value, message: msg.value, due_date: due.value } });
+            title.value = ""; msg.value = ""; load();
+          }
+        }, title, msg, due, el("button", { className: "btn btn-primary", type: "submit" }, "Add Reminder")));
+        box.appendChild(list); root.appendChild(box); load();
+      }
+
+      // -----------------------------------------------------------------
+      // Profile View
+      // -----------------------------------------------------------------
+      function renderProfile(root) {
+        const box = el("section", { className: "container" },
+          el("div", { className: "section-head" }, el("div", null, el("h2", { text: "Farmer Profile" })))
+        );
+        if (!state.user) { box.appendChild(requireLoginCard("Profile")); root.appendChild(box); return; }
+
+        const msg = el("div");
+        const formBox = el("div");
+        box.appendChild(msg); box.appendChild(formBox); root.appendChild(box);
+
+        apiFetch("/api/profile").then(({ profile }) => {
+          const p = profile || {};
+          const f = {
+            full_name: el("input", { value: p.full_name || "" }),
+            mobile_number: el("input", { value: p.mobile_number || "" }),
+            state: el("input", { value: p.state || "Karnataka" }),
+            district: el("input", { value: p.district || "" }),
+            village: el("input", { value: p.village || "" }),
+            preferred_language: el("select", null, LANGUAGES.filter(l => l !== "Auto").map(l => el("option", { value: l, selected: p.preferred_language === l, text: l }))),
+            land_area_acres: el("input", { type: "number", step: "0.1", value: String(p.land_area_acres || 0) }),
+            soil_type: el("input", { value: p.soil_type || "Red Loamy" }),
+            irrigation_availability: el("input", { value: p.irrigation_availability || "Borewell" }),
+            main_crops: el("input", { value: p.main_crops || "" }),
+          };
+          formBox.appendChild(el("form", {
+            className: "card",
+            onsubmit: async (e) => {
+              e.preventDefault();
+              const body = {}; Object.keys(f).forEach(k => body[k] = f[k].value);
+              await apiFetch("/api/profile", { method: "PUT", body });
+              state.user.full_name = f.full_name.value;
+              clearNode(msg); msg.appendChild(el("div", { className: "notice", text: "Profile updated successfully." }));
+              renderNav();
+            }
+          },
+            el("div", { className: "form-grid" },
+              Object.entries({
+                "Full Name": f.full_name, Mobile: f.mobile_number, State: f.state, District: f.district,
+                Village: f.village, Language: f.preferred_language, "Land Area (acres)": f.land_area_acres,
+                "Soil Type": f.soil_type, Irrigation: f.irrigation_availability, "Main Crops": f.main_crops
+              }).map(([lbl, ctrl]) => el("div", { className: "field" }, el("label", { text: lbl }), ctrl))
+            ),
+            el("button", { className: "btn btn-primary mt-16", type: "submit" }, "Save Profile")
+          ));
+        });
+      }
+
+      // -----------------------------------------------------------------
+      // Admin Console
+      // -----------------------------------------------------------------
+      function renderAdmin(root) {
+        const box = el("section", { className: "container" },
+          el("div", { className: "section-head" }, el("div", null, el("h2", { text: "Administrator Console" }), el("p", { text: "Manage farmers, RAG documents, schemes, events, and mandi entries." })))
+        );
+        if (!state.user || state.user.role !== "admin") {
+          box.appendChild(el("div", { className: "notice error", text: "Administrator access required." }));
+          root.appendChild(box); return;
+        }
+        const statsDiv = el("div");
+        const docDiv = el("div", { className: "card mt-16" });
+        const farmerDiv = el("div", { className: "card mt-16" });
+
+        async function loadAll() {
+          const ov = await apiFetch("/api/admin/overview");
+          clearNode(statsDiv);
+          statsDiv.appendChild(el("div", { className: "stat-row" },
+            Object.entries(ov.counts).map(([k, v]) => el("div", { className: "stat-box" },
+              el("div", { className: "stat-num", text: String(v) }),
+              el("div", { className: "stat-lbl", text: k })
+            ))
+          ));
+
+          const docs = await apiFetch("/api/admin/documents");
+          const fileIn = el("input", { type: "file", accept: ".pdf,.docx,.txt,.md,.csv" });
+          const titleIn = el("input", { placeholder: "Document title" });
+          clearNode(docDiv);
+          docDiv.appendChild(el("h3", { text: "Knowledge Base Documents (RAG)" }));
+          docDiv.appendChild(el("form", {
+            className: "flex-gap mt-12",
+            onsubmit: async (e) => {
+              e.preventDefault();
+              if (!fileIn.files || !fileIn.files[0]) return;
+              const fd = new FormData(); fd.append("document", fileIn.files[0]); fd.append("title", titleIn.value);
+              await apiFetch("/api/admin/documents", { method: "POST", body: fd }); loadAll();
+            }
+          },
+            titleIn, fileIn,
+            el("button", { className: "btn btn-primary btn-sm", type: "submit" }, "Upload & Index"),
+            el("button", { className: "btn btn-sm", type: "button", onclick: async () => { const r = await apiFetch("/api/admin/documents/sync", { method: "POST" }); alertNotice(`Synced ${r.result.scanned} files (${r.result.indexed} indexed).`); loadAll(); } }, "Sync Folder")
+          ));
+          docDiv.appendChild(el("div", { className: "table-wrap mt-12" },
+            el("table", null,
+              el("thead", null, el("tr", null, ["Title", "File", "Chunks", "Source", "Action"].map(h => el("th", { text: h })))),
+              el("tbody", null, docs.documents.map(d => el("tr", null,
+                el("td", { text: d.title }), el("td", { text: d.filename }), el("td", { text: String(d.chunk_count) }),
+                el("td", { text: d.source_label }),
+                el("td", null, el("button", { className: "btn btn-danger btn-sm", onclick: async () => { await apiFetch("/api/admin/documents/" + d.id, { method: "DELETE" }); loadAll(); } }, "Delete"))
+              )))
+            )
+          ));
+
+          const fs = await apiFetch("/api/admin/farmers");
+          clearNode(farmerDiv);
+          farmerDiv.appendChild(el("h3", { text: "Registered Users" }));
+          farmerDiv.appendChild(el("div", { className: "table-wrap mt-12" },
+            el("table", null,
+              el("thead", null, el("tr", null, ["Email", "Name", "Role", "Status", "Action"].map(h => el("th", { text: h })))),
+              el("tbody", null, fs.farmers.map(u => el("tr", null,
+                el("td", { text: u.email }), el("td", { text: u.full_name || "—" }), el("td", { text: u.role }),
+                el("td", null, el("span", { className: "tag" + (u.is_active ? "" : " err"), text: u.is_active ? "Active" : "Disabled" })),
+                el("td", null, u.id === state.user.id ? "You" : el("button", { className: "btn btn-sm", onclick: async () => { await apiFetch("/api/admin/farmers/" + u.id, { method: "PATCH", body: { is_active: !u.is_active } }); loadAll(); } }, u.is_active ? "Disable" : "Enable"))
+              )))
+            )
+          ));
+        }
+
+        box.appendChild(statsDiv); box.appendChild(docDiv); box.appendChild(farmerDiv); root.appendChild(box);
+        loadAll();
+      }
+
+      // -----------------------------------------------------------------
+      // About View
+      // -----------------------------------------------------------------
+      function renderAbout(root) {
+        root.appendChild(el("section", { className: "container" },
+          el("div", { className: "card" },
+            el("h2", { style: "margin-top:0;color:var(--green-900);", text: "About KisanMitra" }),
+            el("p", { text: "KisanMitra is a lightweight, multilingual AI agricultural advisor built specifically for Indian farmers and optimized to run reliably on PythonAnywhere with just 5 Python packages (Flask, python-dotenv, requests, pypdf, and python-docx) plus Python's built-in SQLite database." }),
+            el("p", { className: "mt-12", text: "Safety reminder: Live weather comes from Open-Meteo, mandi prices show live AGMARKNET only when DATA_GOV_API_KEY is configured (otherwise clearly labeled GOI MSP benchmarks), and leaf scans are preliminary assessments — always verify chemical treatments with your nearest Krishi Vigyan Kendra (KVK)." })
+          )
+        ));
+      }
+
+      // -----------------------------------------------------------------
+      // Main Render Router
+      // -----------------------------------------------------------------
+      function render() {
+        renderNav();
+        const root = document.getElementById("appRoot");
+        clearNode(root);
+        if (state.view === "home") renderHome(root);
+        else if (state.view === "crops") renderCropAdvisor(root);
+        else if (state.view === "soil") renderSoil(root);
+        else if (state.view === "disease") renderDisease(root);
+        else if (state.view === "weather") renderWeather(root);
+        else if (state.view === "market") renderMarket(root);
+        else if (state.view === "farms") renderFarms(root);
+        else if (state.view === "schemes") renderSchemes(root);
+        else if (state.view === "knowledge") renderKnowledge(root);
+        else if (state.view === "chat") renderChatHistory(root);
+        else if (state.view === "alerts") renderAlerts(root);
+        else if (state.view === "profile") renderProfile(root);
+        else if (state.view === "admin") renderAdmin(root);
+        else if (state.view === "about") renderAbout(root);
+        else renderHome(root);
+      }
+
+      document.getElementById("brandBtn").addEventListener("click", () => navigate("home"));
+
+      (async function bootstrap() {
+        try {
+          const me = await apiFetch("/api/auth/me");
+          state.user = me.user || null;
+          state.adminSetup = me.adminSetup || state.adminSetup;
+        } catch (_e) {
+          state.user = null;
+        }
+        render();
+      })();
+    })();
+  </script>
+</body>
+</html>

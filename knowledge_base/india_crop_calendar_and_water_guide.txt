@@ -1,0 +1,19 @@
+Indian Agricultural Seasons & Irrigation Advisory Reference
+Major Cropping Seasons:
+1. Kharif (Monsoon Season: June to October)
+- Major crops: Paddy, Ragi (Finger Millet), Maize, Cotton, Soybean, Groundnut, Tur/Arhar (Red Gram), Bajra, Jowar.
+- Sowing begins with onset of southwest monsoon rains.
+
+2. Rabi (Winter Season: October to March)
+- Major crops: Wheat, Chana (Chickpea), Mustard, Barley, Rabi Sorghum, Winter Onion, Potato.
+- Relies on residual soil moisture and timely supplemental irrigation.
+
+3. Zaid (Summer Season: March to June)
+- Major crops: Watermelon, Muskmelon, Cucumber, Green Gram (Moong), Black Gram, Summer Groundnut, Fodder crops.
+- Requires assured irrigation and heat-tolerant varieties.
+
+Smart Irrigation & Weather Rules:
+- If measurable rainfall (>= 5 mm) is forecast within 24-48 hours, postpone scheduled flood/drip irrigation to prevent waterlogging and save pumping energy.
+- When afternoon temperature exceeds 35 C, schedule irrigation in early morning or late evening to cut evaporation loss.
+- Do not spray foliar fertilizers or crop-protection liquids when wind speed exceeds 15 km/h or immediately before rain.
+- Under strong wind advisories (> 25 km/h), stake tall horticultural crops (tomato, banana, papaya) and check shade-net anchors.

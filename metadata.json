@@ -1,0 +1,6 @@
+{
+  "name": "KisanMitra Crop Advisor",
+  "description": "AI-powered multilingual Indian farmer crop advisor featuring crop recommendations, soil health analysis, leaf disease detection, live weather advisories, market price integration, farm management, government schemes, RAG knowledge base, and Gemini function calling.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

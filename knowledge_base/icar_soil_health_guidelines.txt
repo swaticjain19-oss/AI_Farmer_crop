@@ -1,0 +1,34 @@
+ICAR Soil Health & Nutrient Management Guidelines (India)
+Soil pH Classification:
+- Strongly Acidic: below 5.5. Apply agricultural lime based on buffer pH recommendation; improves phosphorus availability and root growth.
+- Moderately Acidic: 5.5 to 6.4. Suitable for paddy, ragi, groundnut, and potato. Consider dolomite/lime if below 5.8.
+- Neutral (Optimal): 6.5 to 7.5. Ideal nutrient uptake range for most field and horticultural crops.
+- Alkaline / Slightly Sodic: 7.6 to 8.4. Incorporate farmyard manure (FYM), green manuring (dhaincha/sunhemp), and gypsum where sodicity is confirmed.
+- Strongly Alkaline: above 8.4. Requires soil amendment with gypsum, organic matter, and leaching with good-quality irrigation water.
+
+Available Nitrogen (N) in kg/ha:
+- Low: below 280 kg/ha. Split-apply urea or neem-coated urea with basal and top-dressing stages; adopt green manure legumes.
+- Medium: 280 to 560 kg/ha. Apply recommended balanced dose with organic compost.
+- High: above 560 kg/ha. Reduce synthetic nitrogen by 20-25% to avoid lodging and pest buildup.
+
+Available Phosphorus (P2O5) in kg/ha:
+- Low: below 10 kg/ha. Apply DAP or SSP as basal dose near root zone; use PSB (Phosphate Solubilizing Bacteria).
+- Medium: 10 to 25 kg/ha. Maintain balanced basal phosphorus.
+- High: above 25 kg/ha. Apply maintenance dose only.
+
+Available Potassium (K2O) in kg/ha:
+- Low: below 108 kg/ha. Supplement with MOP (Muriate of Potash) to boost drought tolerance and fruit quality.
+- Medium: 108 to 280 kg/ha. Standard recommended application.
+- High: above 280 kg/ha. Reduce potassic fertilizer application.
+
+Organic Carbon (OC %):
+- Low: below 0.50%. Add 5-10 tonnes/ha FYM, compost, biochar, or incorporate crop residue.
+- Medium: 0.50% to 0.75%. Continue seasonal organic matter addition.
+- High: above 0.75%. Healthy biological activity.
+
+Electrical Conductivity (EC dS/m):
+- Normal: below 1.0 dS/m. Safe for all crops.
+- Marginally Saline: 1.0 to 2.0 dS/m. Sensitive seedlings may show slight stress; ensure good drainage.
+- Saline: above 2.0 dS/m. Prefer salt-tolerant varieties and avoid over-evaporation by mulching.
+
+Always validate fertilizer dosage with your nearest Krishi Vigyan Kendra (KVK) or Raitha Samparka Kendra.
